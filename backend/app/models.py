@@ -37,6 +37,14 @@ class Event(Base):
     seats_available: Mapped[int] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
 
+    @property
+    def has_started(self) -> bool:
+        return self.starts_at <= utc_now()
+
+
+class BookingStatus:
+    CONFIRMED = "confirmed"
+    CANCELLED = "cancelled"
 
 
 class Booking(Base):
@@ -48,7 +56,7 @@ class Booking(Base):
     tickets: Mapped[int] = mapped_column(Integer)
     total_price: Mapped[Decimal] = mapped_column(Numeric(12, 2))
     booked_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
-    status: Mapped[str] = mapped_column(String(20), default="confirmed")
+    status: Mapped[str] = mapped_column(String(20), default=BookingStatus.CONFIRMED)
     cancelled_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
     event: Mapped[Event] = relationship()

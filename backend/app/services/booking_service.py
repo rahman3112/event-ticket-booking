@@ -3,24 +3,28 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.errors import ForbiddenError, NotFoundError, ValidationError
-from app.models import Booking, Event, User, utc_now
+from app.models import Booking, BookingStatus, Event, User, utc_now
 from app.services.event_service import get_event
+
+
+def _change_seats(db: Session, event: Event, delta: int) -> bool:
+    """Adjust seats in a single UPDATE. The guard stops seats going below zero,
+    so two concurrent bookings can never oversell an event."""
+    result = db.execute(
+        update(Event)
+        .where(Event.id == event.id, Event.seats_available + delta >= 0)
+        .values(seats_available=Event.seats_available + delta)
+    )
+    return result.rowcount == 1
 
 
 def book_tickets(db: Session, user: User, event_id: int, tickets: int) -> Booking:
     event = get_event(db, event_id)
     if tickets < 1:
         raise ValidationError("Number of tickets must be at least 1")
-    if event.starts_at <= utc_now():
+    if event.has_started:
         raise ValidationError("This event has already started and cannot be booked")
-
-    # Decrement atomically so two simultaneous bookings can never oversell the event.
-    result = db.execute(
-        update(Event)
-        .where(Event.id == event.id, Event.seats_available >= tickets)
-        .values(seats_available=Event.seats_available - tickets)
-    )
-    if result.rowcount == 0:
+    if not _change_seats(db, event, -tickets):
         db.rollback()
         db.refresh(event)
         raise ValidationError(f"Only {event.seats_available} seats available")
@@ -29,8 +33,8 @@ def book_tickets(db: Session, user: User, event_id: int, tickets: int) -> Bookin
         user_id=user.id,
         event_id=event.id,
         tickets=tickets,
-        total_price=event.ticket_price * tickets,
-        status="confirmed",
+        total_price=event.ticket_price * tickets,  # price is frozen at booking time
+        status=BookingStatus.CONFIRMED,
     )
     db.add(booking)
     db.commit()
@@ -42,34 +46,38 @@ def add_seats(db: Session, event_id: int, seats: int) -> Event:
     event = get_event(db, event_id)
     if seats < 1:
         raise ValidationError("Number of seats to add must be at least 1")
-    db.execute(update(Event).where(Event.id == event.id)
-               .values(seats_available=Event.seats_available + seats))
+    _change_seats(db, event, seats)
     db.commit()
     db.refresh(event)
     return event
 
 
 def list_for_user(db: Session, user: User) -> list[Booking]:
-    return list(db.scalars(
-        select(Booking).where(Booking.user_id == user.id).order_by(Booking.booked_at.desc(), Booking.id.desc())
-    ))
+    query = (select(Booking)
+             .where(Booking.user_id == user.id)
+             .order_by(Booking.booked_at.desc(), Booking.id.desc()))
+    return list(db.scalars(query))
 
 
-def cancel_booking(db: Session, user: User, booking_id: int) -> Booking:
+def _get_booking(db: Session, booking_id: int) -> Booking:
     booking = db.get(Booking, booking_id)
     if booking is None:
         raise NotFoundError("Booking not found")
+    return booking
+
+
+def cancel_booking(db: Session, user: User, booking_id: int) -> Booking:
+    booking = _get_booking(db, booking_id)
     if booking.user_id != user.id:
         raise ForbiddenError("You can only cancel your own bookings")
-    if booking.status == "cancelled":
+    if booking.status == BookingStatus.CANCELLED:
         raise ValidationError("Booking is already cancelled")
-    if booking.event.starts_at <= utc_now():
+    if booking.event.has_started:
         raise ValidationError("Bookings cannot be cancelled after the event has started")
 
-    booking.status = "cancelled"
+    booking.status = BookingStatus.CANCELLED
     booking.cancelled_at = utc_now()
-    db.execute(update(Event).where(Event.id == booking.event_id)
-               .values(seats_available=Event.seats_available + booking.tickets))
+    _change_seats(db, booking.event, booking.tickets)
     db.commit()
     db.refresh(booking)
     return booking
