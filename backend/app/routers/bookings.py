@@ -14,3 +14,8 @@ router = APIRouter(prefix="/api/bookings", tags=["bookings"])
 @router.get("/me", response_model=list[BookingOut])
 def my_bookings(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     return booking_service.list_for_user(db, user)
+
+
+@router.post("/{booking_id}/cancel", response_model=BookingOut)
+def cancel(booking_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return booking_service.cancel_booking(db, user, booking_id)

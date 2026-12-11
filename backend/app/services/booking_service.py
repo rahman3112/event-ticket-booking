@@ -2,7 +2,7 @@
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from app.errors import ValidationError
+from app.errors import ForbiddenError, NotFoundError, ValidationError
 from app.models import Booking, Event, User, utc_now
 from app.services.event_service import get_event
 
@@ -53,3 +53,23 @@ def list_for_user(db: Session, user: User) -> list[Booking]:
     return list(db.scalars(
         select(Booking).where(Booking.user_id == user.id).order_by(Booking.booked_at.desc(), Booking.id.desc())
     ))
+
+
+def cancel_booking(db: Session, user: User, booking_id: int) -> Booking:
+    booking = db.get(Booking, booking_id)
+    if booking is None:
+        raise NotFoundError("Booking not found")
+    if booking.user_id != user.id:
+        raise ForbiddenError("You can only cancel your own bookings")
+    if booking.status == "cancelled":
+        raise ValidationError("Booking is already cancelled")
+    if booking.event.starts_at <= utc_now():
+        raise ValidationError("Bookings cannot be cancelled after the event has started")
+
+    booking.status = "cancelled"
+    booking.cancelled_at = utc_now()
+    db.execute(update(Event).where(Event.id == booking.event_id)
+               .values(seats_available=Event.seats_available + booking.tickets))
+    db.commit()
+    db.refresh(booking)
+    return booking
