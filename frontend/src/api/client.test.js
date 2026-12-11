@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ApiError, api, setToken } from './client'
+import { ApiError, api, onUnauthorized, setToken } from './client'
 
 function mockFetch(status, body) {
   const fn = vi.fn().mockResolvedValue({
@@ -14,6 +14,7 @@ function mockFetch(status, body) {
 afterEach(() => {
   vi.unstubAllGlobals()
   setToken(null)
+  onUnauthorized(null)
 })
 
 describe('api client', () => {
@@ -67,5 +68,26 @@ describe('api client', () => {
     const error = await api.listEvents().catch((e) => e)
 
     expect(error.message).toBe('Cannot reach the server. Is the backend running?')
+  })
+
+  it('notifies the app when a signed-in request is rejected as unauthorised', async () => {
+    mockFetch(401, { detail: 'Invalid or expired token' })
+    const handler = vi.fn()
+    onUnauthorized(handler)
+    setToken('expired')
+
+    await api.myBookings().catch(() => {})
+
+    expect(handler).toHaveBeenCalledOnce()
+  })
+
+  it('does not treat a failed login as an expired session', async () => {
+    mockFetch(401, { detail: 'Invalid email or password' })
+    const handler = vi.fn()
+    onUnauthorized(handler)
+
+    await api.login({ email: 'a@b.com', password: 'nope' }).catch(() => {})
+
+    expect(handler).not.toHaveBeenCalled()
   })
 })
