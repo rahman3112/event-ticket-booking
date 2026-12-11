@@ -1,5 +1,10 @@
-"""Password hashing."""
+"""Password hashing and JWT access tokens."""
+from datetime import datetime, timedelta, timezone
+
 import bcrypt
+import jwt
+
+from app.config import settings
 
 
 def hash_password(plain: str) -> str:
@@ -8,14 +13,6 @@ def hash_password(plain: str) -> str:
 
 def verify_password(plain: str, hashed: str) -> bool:
     return bcrypt.checkpw(plain.encode(), hashed.encode())
-
-
-# --- JWT access tokens -------------------------------------------------------
-from datetime import datetime, timedelta, timezone  # noqa: E402
-
-import jwt  # noqa: E402
-
-from app.config import settings  # noqa: E402
 
 
 def create_access_token(user_id: int) -> str:

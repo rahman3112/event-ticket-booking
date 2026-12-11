@@ -2,15 +2,18 @@
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
-class UserCreate(BaseModel):
-    name: str = Field(min_length=1, max_length=100)
+class _EmailNormalised(BaseModel):
     email: EmailStr
-    password: str = Field(min_length=6, max_length=128)
 
     @field_validator("email")
     @classmethod
     def normalise_email(cls, value: str) -> str:
         return value.strip().lower()
+
+
+class UserCreate(_EmailNormalised):
+    name: str = Field(min_length=1, max_length=100)
+    password: str = Field(min_length=6, max_length=128)
 
 
 class UserOut(BaseModel):
@@ -22,14 +25,8 @@ class UserOut(BaseModel):
     is_admin: bool
 
 
-class LoginRequest(BaseModel):
-    email: EmailStr
+class LoginRequest(_EmailNormalised):
     password: str
-
-    @field_validator("email")
-    @classmethod
-    def normalise_email(cls, value: str) -> str:
-        return value.strip().lower()
 
 
 class TokenOut(BaseModel):
