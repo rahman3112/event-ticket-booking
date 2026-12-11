@@ -1,0 +1,111 @@
+
+ RUN  v5.1.2 ./frontend
+      Coverage enabled with v8
+
+ ✓ src/pages/EventsPage.admin.test.jsx > EventsPage for admins > hides admin controls from regular users 146ms
+ ✓ src/pages/EventsPage.admin.test.jsx > EventsPage for admins > creates an event from the dialog 323ms
+ ✓ src/pages/EventsPage.admin.test.jsx > EventsPage for admins > edits an event 153ms
+ ✓ src/pages/EventsPage.admin.test.jsx > EventsPage for admins > adds seats and shows validation errors from the server 98ms
+ ✓ src/pages/EventsPage.admin.test.jsx > EventsPage for admins > does not delete when the admin cancels the confirmation 38ms
+ ✓ src/pages/EventsPage.admin.test.jsx > EventsPage for admins > explains why an event with bookings cannot be deleted 39ms
+ ✓ src/pages/EventsPage.admin.test.jsx > EventsPage for admins > shows an error when events cannot be loaded 14ms
+ ✓ src/pages/AuthPage.test.jsx > authentication pages > sends signed-out visitors to the login page 113ms
+ ✓ src/pages/AuthPage.test.jsx > authentication pages > signs in and opens the dashboard 188ms
+ ✓ src/pages/AuthPage.test.jsx > authentication pages > shows a clear error for wrong credentials 144ms
+ ✓ src/pages/AuthPage.test.jsx > authentication pages > registers, signs the new user in and lands on the dashboard 209ms
+ ✓ src/pages/AuthPage.test.jsx > authentication pages > logs out from the navigation bar 36ms
+ ✓ src/components/EventForm.test.jsx > EventForm > submits a new event in the shape the API expects 430ms
+ ✓ src/components/EventForm.test.jsx > EventForm > pre-fills the form when editing 15ms
+ ✓ src/components/EventForm.test.jsx > EventForm > shows the server error, for example a duplicate code 26ms
+ ✓ src/pages/EventsPage.test.jsx > EventsPage > lists upcoming events 147ms
+ ✓ src/pages/EventsPage.test.jsx > EventsPage > books tickets and updates the seats left 109ms
+ ✓ src/pages/EventsPage.test.jsx > EventsPage > shows booking errors from the server 59ms
+ ✓ src/pages/EventsPage.test.jsx > EventsPage > searches with filters 69ms
+ ✓ src/pages/EventsPage.test.jsx > EventsPage > lets admins delete an event 53ms
+ ✓ src/components/EventCard.test.jsx > EventCard > shows the event details 110ms
+ ✓ src/components/EventCard.test.jsx > EventCard > books the chosen number of tickets and shows the total 83ms
+ ✓ src/components/EventCard.test.jsx > EventCard > disables booking when the event is sold out 9ms
+ ✓ src/components/EventCard.test.jsx > EventCard > disables booking once the event has started 12ms
+ ✓ src/components/EventCard.test.jsx > EventCard > does not allow more tickets than seats left 30ms
+ ✓ src/components/EventCard.test.jsx > EventCard > shows admin actions only to admins 51ms
+ ✓ src/components/SearchFilters.test.jsx > SearchFilters > searches with the filled-in filters 272ms
+ ✓ src/components/SearchFilters.test.jsx > SearchFilters > clears all filters 68ms
+ ✓ src/pages/MyBookingsPage.test.jsx > MyBookingsPage > shows a friendly empty state 42ms
+ ✓ src/pages/MyBookingsPage.test.jsx > MyBookingsPage > summarises active and cancelled bookings 22ms
+ ✓ src/pages/MyBookingsPage.test.jsx > MyBookingsPage > cancels a booking and refreshes the list 96ms
+ ✓ src/pages/MyBookingsPage.test.jsx > MyBookingsPage > keeps the booking when the user changes their mind 20ms
+ ✓ src/pages/MyBookingsPage.test.jsx > MyBookingsPage > shows server errors 25ms
+ ✓ src/components/BookingCard.test.jsx > BookingCard > shows tickets, total and status 40ms
+ ✓ src/components/BookingCard.test.jsx > BookingCard > lets the owner cancel an upcoming confirmed booking 86ms
+ ✓ src/components/BookingCard.test.jsx > BookingCard > hides cancel for cancelled bookings 13ms
+ ✓ src/components/BookingCard.test.jsx > BookingCard > hides cancel once the event has started 5ms
+stderr | src/auth/AuthContext.test.jsx > AuthProvider > logs in, remembers the session and logs out
+An update to AuthProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ src/auth/AuthContext.test.jsx > AuthProvider > logs in, remembers the session and logs out 39ms
+ ✓ src/auth/AuthContext.test.jsx > AuthProvider > restores a saved session 3ms
+ ✓ src/lib/events.test.js > formatPrice > formats rupees with Indian grouping 2ms
+ ✓ src/lib/events.test.js > formatPrice > shows Free for a zero price 0ms
+ ✓ src/lib/events.test.js > formatDateTime > returns a readable local date and time 4ms
+ ✓ src/lib/events.test.js > toIsoUtc > turns a datetime-local value into an ISO string with a UTC offset 0ms
+ ✓ src/lib/events.test.js > bookingAvailability > is open for a future event with seats 1ms
+ ✓ src/lib/events.test.js > bookingAvailability > is sold out when no seats remain 0ms
+ ✓ src/lib/events.test.js > bookingAvailability > is closed once the event has started 0ms
+ ✓ src/lib/events.test.js > canCancel > allows cancelling a confirmed booking for a future event 0ms
+ ✓ src/lib/events.test.js > canCancel > does not allow cancelling twice 0ms
+ ✓ src/lib/events.test.js > canCancel > does not allow cancelling after the event starts 0ms
+ ✓ src/api/client.test.js > api client > sends JSON and the bearer token 4ms
+ ✓ src/api/client.test.js > api client > builds search query strings and skips empty filters 1ms
+ ✓ src/api/client.test.js > api client > returns null for 204 responses 1ms
+ ✓ src/api/client.test.js > api client > raises ApiError with the server message 1ms
+ ✓ src/api/client.test.js > api client > turns validation error lists into a readable message 0ms
+ ✓ src/api/client.test.js > api client > reports network failures clearly 0ms
+ ✓ src/api/client.test.js > api client > notifies the app when a signed-in request is rejected as unauthorised 0ms
+ ✓ src/api/client.test.js > api client > does not treat a failed login as an expired session 0ms
+
+ Test Files  11 passed (11)
+      Tests  57 passed (57)
+   Start at  19:39:54
+   Duration  13.20s (environment 47%, tests 31%, setup 13%, import 5%, worker 3%, transform 1%)
+
+Environment  jsdom was created 11 times · 5.30s total, 47% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   93.27 |    92.68 |   86.06 |   94.75 |                   
+ src/api           |   86.27 |    91.42 |   72.72 |   86.04 |                   
+  client.js        |   86.27 |    91.42 |   72.72 |   86.04 | 34,69,71,76,78,82 
+ src/auth          |   97.05 |    83.33 |     100 |     100 |                   
+  AuthContext.jsx  |   97.05 |    83.33 |     100 |     100 | 57                
+ src/components    |   93.39 |    88.13 |   88.88 |   95.65 |                   
+  BookingCard.jsx  |     100 |       90 |     100 |     100 | 29                
+  Layout.jsx       |     100 |       75 |     100 |     100 | 24                
+  ...chFilters.jsx |   81.81 |       50 |      80 |   93.33 | 46                
+  ...goryStyles.js |     100 |       50 |     100 |     100 | 10                
+  icons.jsx        |   85.71 |      100 |      70 |   85.71 | 25,28,31          
+ src/lib           |    93.1 |      100 |   84.61 |     100 |                   
+  useToast.js      |   83.33 |      100 |   66.66 |     100 |                   
+ src/pages         |   95.09 |    97.91 |   86.66 |   94.62 |                   
+  EventsPage.jsx   |   93.33 |    95.45 |   78.94 |    93.1 | 154-160           
+  ...kingsPage.jsx |   95.23 |      100 |     100 |   94.44 | 18                
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 93.27% ( 305/327 )
+Branches     : 92.68% ( 152/164 )
+Functions    : 86.06% ( 105/122 )
+Lines        : 94.75% ( 271/286 )
+================================================================================
