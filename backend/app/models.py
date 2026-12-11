@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from decimal import Decimal
 
 from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, Numeric, String
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 
@@ -37,3 +37,19 @@ class Event(Base):
     seats_available: Mapped[int] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
 
+
+
+class Booking(Base):
+    __tablename__ = "bookings"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    event_id: Mapped[int] = mapped_column(ForeignKey("events.id"), index=True)
+    tickets: Mapped[int] = mapped_column(Integer)
+    total_price: Mapped[Decimal] = mapped_column(Numeric(12, 2))
+    booked_at: Mapped[datetime] = mapped_column(DateTime, default=utc_now)
+    status: Mapped[str] = mapped_column(String(20), default="confirmed")
+    cancelled_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+    event: Mapped[Event] = relationship()
+    user: Mapped[User] = relationship()

@@ -3,7 +3,15 @@ from datetime import datetime, timezone
 from decimal import Decimal
 from enum import Enum
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_serializer, field_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    StrictInt,
+    field_serializer,
+    field_validator,
+)
 
 
 class _EmailNormalised(BaseModel):
@@ -129,3 +137,37 @@ class EventSearch(BaseModel):
     @classmethod
     def normalise_dates(cls, value: datetime | None) -> datetime | None:
         return to_naive_utc(value) if value else None
+
+
+class BookingRequest(BaseModel):
+    # StrictInt: 1.5, "2" or "two" are rejected rather than silently converted.
+    tickets: StrictInt
+
+
+class AddSeatsRequest(BaseModel):
+    seats: StrictInt
+
+
+class BookingStatus(str, Enum):
+    confirmed = "confirmed"
+    cancelled = "cancelled"
+
+
+class BookingOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    tickets: int
+    total_price: Decimal
+    status: BookingStatus
+    booked_at: datetime
+    cancelled_at: datetime | None = None
+    event: EventOut
+
+    @field_serializer("booked_at", "cancelled_at")
+    def serialise_time(self, value: datetime | None) -> str | None:
+        return value.replace(tzinfo=timezone.utc).isoformat() if value else None
+
+    @field_serializer("total_price")
+    def serialise_price(self, value: Decimal) -> str:
+        return f"{value:.2f}"
