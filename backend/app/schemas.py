@@ -92,3 +92,18 @@ class EventOut(BaseModel):
     @field_serializer("ticket_price")
     def serialise_price(self, value: Decimal) -> str:
         return f"{value:.2f}"
+
+
+class EventSearch(BaseModel):
+    name: str | None = None
+    venue: str | None = None
+    category: Category | None = None
+    date_from: datetime | None = None
+    date_to: datetime | None = None
+    min_price: Decimal | None = Field(default=None, ge=0)
+    max_price: Decimal | None = Field(default=None, ge=0)
+
+    @field_validator("date_from", "date_to")
+    @classmethod
+    def normalise_dates(cls, value: datetime | None) -> datetime | None:
+        return to_naive_utc(value) if value else None
