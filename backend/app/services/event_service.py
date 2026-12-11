@@ -2,9 +2,9 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.errors import ConflictError, ValidationError
+from app.errors import ConflictError, NotFoundError, ValidationError
 from app.models import Event, utc_now
-from app.schemas import EventCreate, EventSearch
+from app.schemas import EventCreate, EventSearch, EventUpdate
 
 
 def _ensure_code_is_free(db: Session, code: str, *, ignore_id: int | None = None) -> None:
@@ -50,3 +50,28 @@ def search(db: Session, criteria: EventSearch) -> list[Event]:
     if criteria.max_price is not None:
         query = query.where(Event.ticket_price <= criteria.max_price)
     return list(db.scalars(query))
+
+
+def get_event(db: Session, event_id: int) -> Event:
+    event = db.get(Event, event_id)
+    if event is None:
+        raise NotFoundError("Event not found")
+    return event
+
+
+def update_event(db: Session, event_id: int, data: EventUpdate) -> Event:
+    event = get_event(db, event_id)
+    changes = data.model_dump(exclude_unset=True, exclude_none=True)
+    if "code" in changes:
+        _ensure_code_is_free(db, changes["code"], ignore_id=event.id)
+    for field, value in changes.items():
+        setattr(event, field, value.value if field == "category" else value)
+    db.commit()
+    db.refresh(event)
+    return event
+
+
+def delete_event(db: Session, event_id: int) -> None:
+    event = get_event(db, event_id)
+    db.delete(event)
+    db.commit()

@@ -73,6 +73,28 @@ class EventCreate(BaseModel):
         return to_naive_utc(value)
 
 
+class EventUpdate(BaseModel):
+    """Partial update: only the fields sent are changed."""
+
+    code: str | None = Field(default=None, min_length=1, max_length=50)
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+    venue: str | None = Field(default=None, min_length=1, max_length=200)
+    category: Category | None = None
+    starts_at: datetime | None = None
+    ticket_price: Decimal | None = Field(default=None, ge=0, max_digits=10, decimal_places=2)
+    seats_available: int | None = Field(default=None, ge=0)
+
+    @field_validator("code")
+    @classmethod
+    def normalise_code(cls, value: str | None) -> str | None:
+        return value.strip().upper() if value else value
+
+    @field_validator("starts_at")
+    @classmethod
+    def normalise_time(cls, value: datetime | None) -> datetime | None:
+        return to_naive_utc(value) if value else value
+
+
 class EventOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
