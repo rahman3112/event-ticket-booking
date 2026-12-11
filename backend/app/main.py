@@ -4,9 +4,10 @@ from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
-from app.database import Base, engine
+from app.database import Base, SessionLocal, engine
 from app.errors import DomainError
 from app.routers import auth, bookings, events
+from app.services.user_service import ensure_admin
 
 
 def create_app() -> FastAPI:
@@ -34,5 +35,11 @@ def create_app() -> FastAPI:
     return app
 
 
-Base.metadata.create_all(bind=engine)
+def init_db() -> None:
+    Base.metadata.create_all(bind=engine)
+    with SessionLocal() as db:
+        ensure_admin(db, settings.admin_email, settings.admin_password)
+
+
+init_db()
 app = create_app()

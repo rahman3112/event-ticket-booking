@@ -28,3 +28,20 @@ def authenticate(db: Session, email: str, password: str) -> User:
     if user is None or not verify_password(password, user.hashed_password):
         raise AuthenticationError("Invalid email or password")
     return user
+
+
+def ensure_admin(db: Session, email: str, password: str, name: str = "Administrator") -> User | None:
+    """Create the configured admin account, or promote it if the user already exists.
+    Safe to call on every start-up."""
+    if not email or not password:
+        return None
+    email = email.strip().lower()
+    user = db.scalar(select(User).where(User.email == email))
+    if user is None:
+        user = User(name=name, email=email, hashed_password=hash_password(password), is_admin=True)
+        db.add(user)
+    else:
+        user.is_admin = True
+    db.commit()
+    db.refresh(user)
+    return user

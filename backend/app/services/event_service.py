@@ -1,9 +1,9 @@
 """Event management logic."""
-from sqlalchemy import select
+from sqlalchemy import delete, exists, select
 from sqlalchemy.orm import Session
 
 from app.errors import ConflictError, NotFoundError, ValidationError
-from app.models import Event, utc_now
+from app.models import Booking, BookingStatus, Event, utc_now
 from app.schemas import EventCreate, EventSearch, EventUpdate
 
 
@@ -73,5 +73,10 @@ def update_event(db: Session, event_id: int, data: EventUpdate) -> Event:
 
 def delete_event(db: Session, event_id: int) -> None:
     event = get_event(db, event_id)
+    has_confirmed = db.scalar(select(exists().where(
+        Booking.event_id == event.id, Booking.status == BookingStatus.CONFIRMED)))
+    if has_confirmed:
+        raise ConflictError("Cannot delete an event with confirmed bookings")
+    db.execute(delete(Booking).where(Booking.event_id == event.id))
     db.delete(event)
     db.commit()
