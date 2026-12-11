@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.database import Base, engine
 from app.errors import DomainError
-from app.routers import auth
+from app.routers import auth, events
 
 
 def create_app() -> FastAPI:
@@ -24,6 +24,7 @@ def create_app() -> FastAPI:
         return JSONResponse(status_code=exc.status_code, content={"detail": exc.message})
 
     app.include_router(auth.router)
+    app.include_router(events.router)
 
     @app.get("/api/health")
     def health() -> dict[str, str]:

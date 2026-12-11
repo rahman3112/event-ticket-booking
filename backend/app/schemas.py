@@ -1,5 +1,9 @@
 """Request and response models (the API contract)."""
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+from datetime import datetime, timezone
+from decimal import Decimal
+from enum import Enum
+
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_serializer, field_validator
 
 
 class _EmailNormalised(BaseModel):
@@ -33,3 +37,58 @@ class TokenOut(BaseModel):
     access_token: str
     token_type: str = "bearer"
     user: UserOut
+
+
+class Category(str, Enum):
+    concert = "concert"
+    conference = "conference"
+    sports = "sports"
+    theatre = "theatre"
+
+
+def to_naive_utc(value: datetime) -> datetime:
+    """Stores every timestamp as naive UTC; naive input is assumed to already be UTC."""
+    if value.tzinfo is not None:
+        value = value.astimezone(timezone.utc).replace(tzinfo=None)
+    return value
+
+
+class EventCreate(BaseModel):
+    code: str = Field(min_length=1, max_length=50)
+    name: str = Field(min_length=1, max_length=200)
+    venue: str = Field(min_length=1, max_length=200)
+    category: Category
+    starts_at: datetime
+    ticket_price: Decimal = Field(ge=0, max_digits=10, decimal_places=2)
+    seats_available: int = Field(ge=0)
+
+    @field_validator("code")
+    @classmethod
+    def normalise_code(cls, value: str) -> str:
+        return value.strip().upper()
+
+    @field_validator("starts_at")
+    @classmethod
+    def normalise_time(cls, value: datetime) -> datetime:
+        return to_naive_utc(value)
+
+
+class EventOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    code: str
+    name: str
+    venue: str
+    category: Category
+    starts_at: datetime
+    ticket_price: Decimal
+    seats_available: int
+
+    @field_serializer("starts_at")
+    def serialise_time(self, value: datetime) -> str:
+        return value.replace(tzinfo=timezone.utc).isoformat()
+
+    @field_serializer("ticket_price")
+    def serialise_price(self, value: Decimal) -> str:
+        return f"{value:.2f}"
