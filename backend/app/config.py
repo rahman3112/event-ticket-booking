@@ -9,6 +9,7 @@ class Settings:
     jwt_secret: str = os.getenv("JWT_SECRET", "change-me-in-production")
     jwt_algorithm: str = "HS256"
     access_token_minutes: int = int(os.getenv("ACCESS_TOKEN_MINUTES", "120"))
+    bcrypt_rounds: int = int(os.getenv("BCRYPT_ROUNDS", "12"))
     admin_email: str | None = os.getenv("ADMIN_EMAIL")
     admin_password: str | None = os.getenv("ADMIN_PASSWORD")
     cors_origins: tuple[str, ...] = tuple(

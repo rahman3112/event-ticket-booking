@@ -1,4 +1,9 @@
 """Shared fixtures: each test gets a fresh SQLite database file and an API client."""
+import os
+
+# Cheap password hashing keeps the suite fast; production uses the default cost.
+os.environ.setdefault("BCRYPT_ROUNDS", "4")
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import sessionmaker
