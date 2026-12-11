@@ -1,5 +1,5 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react'
-import { api, setToken } from '../api/client'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { api, onUnauthorized, setToken } from '../api/client'
 
 const STORAGE_KEY = 'ticketly.session'
 const AuthContext = createContext(null)
@@ -39,6 +39,11 @@ export function AuthProvider({ children }) {
     localStorage.removeItem(STORAGE_KEY)
     setSession(null)
   }, [])
+
+  useEffect(() => {
+    onUnauthorized(logout)
+    return () => onUnauthorized(null)
+  }, [logout])
 
   const value = useMemo(
     () => ({ user: session?.user ?? null, login, register, logout }),

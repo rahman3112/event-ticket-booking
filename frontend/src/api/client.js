@@ -1,9 +1,15 @@
 const BASE_URL = import.meta.env.VITE_API_URL ?? ''
 
 let token = null
+let unauthorizedHandler = null
 
 export function setToken(value) {
   token = value
+}
+
+/** Register a callback for when the server rejects the current token (e.g. it expired). */
+export function onUnauthorized(handler) {
+  unauthorizedHandler = handler
 }
 
 export class ApiError extends Error {
@@ -45,6 +51,7 @@ async function request(path, { method = 'GET', body } = {}) {
 
   if (response.status === 204) return null
   const data = await response.json().catch(() => null)
+  if (response.status === 401 && token && unauthorizedHandler) unauthorizedHandler()
   if (!response.ok) throw new ApiError(messageFrom(data, response.status), response.status)
   return data
 }
